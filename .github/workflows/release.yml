@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
-      - run: pacman -Syu --noconfirm --needed git rust gtk3 webkit2gtk-4.1 dbus libsecret xdotool openssl pkgconf libarchive util-linux desktop-file-utils xdg-utils hicolor-icon-theme
+      - run: pacman -Syu --noconfirm --needed git rust gtk3 webkit2gtk-4.1 dbus libsecret xdotool openssl pkgconf libarchive util-linux desktop-file-utils xdg-utils hicolor-icon-theme polkit
       - uses: actions/checkout@v4
       - run: |
           useradd -m builder
@@ -49,6 +49,10 @@ jobs:
           cd dist
           mv athilia-launcher_*_amd64.deb "Athilia-Launcher-$version-Debian-amd64.deb"
           sha256sum "Athilia-Launcher-Setup-$version.exe" "Athilia-Launcher-$version-Debian-amd64.deb" "Athilia-Launcher-$version-Arch-x86_64.pkg.tar.zst" > SHA256SUMS
+          # Replace only the original 0.1.1-beta publication, keeping its tag.
+          if [[ "$GITHUB_REF_NAME" == v0.1.1-beta && "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq .id 2>/dev/null || true)" == 499724666 ]]; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/499724666"
+          fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" --clobber ./*
             gh release edit "$GITHUB_REF_NAME" --notes-file ../RELEASE.md

@@ -123,29 +123,6 @@ impl App {
         Ok(plain)
     }
 
-    pub fn clear_staged(&self, data: &Value) {
-        if self.preset_id() != "auto" {
-            return;
-        }
-        for entry in data["files"].as_array().into_iter().flatten() {
-            let (folder, ext) = match entry["category"].as_str() {
-                Some("mod") => ("mods", ".jar"),
-                Some("resourcepack") => ("resourcepacks", ".zip"),
-                Some("shader") => ("shaderpacks", ".zip"),
-                _ => continue,
-            };
-            let dir = self.game.join(folder);
-            let name = entry["filename"].as_str().unwrap_or("");
-            if filename(name, ext).is_err() || self.game.is_symlink() || dir.is_symlink() {
-                continue;
-            }
-            let path = dir.join(name);
-            if matches(&path, entry).unwrap_or(false) {
-                let _ = fs::remove_file(path);
-            }
-        }
-    }
-
     pub fn install_update(&self) -> Result<Value> {
         let data = update(&self.remote.manifest()?);
         ensure!(data["available"] == true, "Установлена последняя версия");
@@ -189,8 +166,22 @@ impl App {
             );
             (self.events)(Ui::Quit);
         }
-        #[cfg(not(windows))]
-        open::that_detached(target)?;
+        #[cfg(target_os = "linux")]
+        {
+            let status = linux_installer(platform(), &target)?.status().context(
+                "Не удалось запустить pkexec. Установите polkit и проверьте агент авторизации",
+            )?;
+            if matches!(status.code(), Some(126 | 127)) {
+                bail!("Установка отменена или нет прав администратора. Проверьте агент polkit");
+            }
+            ensure!(
+                status.success(),
+                "Ошибка установки ({status}). Пакет сохранён: {}",
+                target.display()
+            );
+            let _ = fs::remove_file(target);
+            (self.events)(Ui::Restart);
+        }
         Ok(json!({"ok":true}))
     }
 
@@ -224,7 +215,22 @@ impl App {
                         self.fetch(entry, true)?;
                         choices[id] = json!(true);
                     }
-                    Some("disable" | "remove") => choices[id] = json!(false),
+                    Some("disable" | "remove") => {
+                        let (folder, ext) = match entry["category"].as_str() {
+                            Some("mod") => ("mods", ".jar"),
+                            Some("shader") => ("shaderpacks", ".zip"),
+                            _ => ("resourcepacks", ".zip"),
+                        };
+                        let name = entry["filename"].as_str().context("Нет имени файла")?;
+                        filename(name, ext)?;
+                        let dir = self.working_dir()?.join(folder);
+                        directory(&dir)?;
+                        let target = dir.join(name);
+                        if matches(&target, entry)? {
+                            fs::remove_file(target)?;
+                        }
+                        choices[id] = json!(false);
+                    }
                     _ => bail!("Неизвестное действие"),
                 }
                 self.sync(data, &choices, true, entry["category"] == "mod")?;
@@ -293,7 +299,6 @@ impl App {
             let dir = dir_root.join(folder);
             directory(&dir)?;
             let mut names = BTreeSet::new();
-            let mut active = BTreeSet::new();
             for entry in data["files"]
                 .as_array()
                 .context("Нет каталога")?
@@ -317,19 +322,8 @@ impl App {
                     choice == true || (choice.is_null() && auto && category == "mod")
                 };
                 if !enabled {
-                    if !auto && choice.is_null() {
-                        continue;
-                    }
-                    if matches(&target, entry)? {
-                        fs::remove_file(target)?;
-                    }
                     continue;
                 }
-                active.insert(if cfg!(windows) {
-                    name.to_lowercase()
-                } else {
-                    name.to_string()
-                });
                 let cache = self.fetch(entry, install)?;
                 if !matches(&target, entry)? {
                     ensure!(
@@ -343,38 +337,41 @@ impl App {
                     mods.push(entry["sha256"].as_str().unwrap().to_string())
                 }
             }
-            if !auto {
-                continue;
-            }
-            // Preserve files outside the signed catalog, but never load them.
-            for item in fs::read_dir(&dir)? {
-                let item = item?;
-                let name = item.file_name();
-                let key = if cfg!(windows) {
-                    name.to_string_lossy().to_lowercase()
-                } else {
-                    name.to_string_lossy().into_owned()
-                };
-                if name.to_str().is_none()
-                    || !active.contains(&key)
-                    || item.file_type()?.is_symlink()
-                {
-                    let quarantine = self.root.join("quarantine");
-                    directory(&quarantine)?;
-                    fs::rename(
-                        item.path(),
-                        quarantine.join(format!(
-                            "{}-{}",
-                            rand::random::<u64>(),
-                            name.to_string_lossy()
-                        )),
-                    )?;
-                }
-            }
         }
         mods.sort();
         Ok(mods)
     }
+}
+
+#[cfg(target_os = "linux")]
+fn linux_installer(os: &str, package: &Path) -> Result<std::process::Command> {
+    ensure!(package.is_absolute(), "Нужен абсолютный путь к пакету");
+    let mut cmd = std::process::Command::new("/usr/bin/pkexec");
+    match os {
+        "arch" => cmd.args(["/usr/bin/pacman", "-U", "--noconfirm"]),
+        "deb" => cmd.args(["/usr/bin/apt-get", "install", "-y", "--no-remove"]),
+        _ => bail!("Нет пакета для этой ОС"),
+    };
+    cmd.arg(package).stdin(std::process::Stdio::null());
+    Ok(cmd)
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_update_uses_package_manager() -> Result<()> {
+    for (os, manager, action) in [
+        ("arch", "/usr/bin/pacman", "-U"),
+        ("deb", "/usr/bin/apt-get", "install"),
+    ] {
+        let package = Path::new("/home/test user/Athilia/update");
+        let cmd = linux_installer(os, package)?;
+        assert_eq!(cmd.get_program(), "/usr/bin/pkexec");
+        let args: Vec<_> = cmd.get_args().collect();
+        assert_eq!(args[0], manager);
+        assert_eq!(args[1], action);
+        assert_eq!(args.last().copied(), Some(package.as_os_str()));
+    }
+    Ok(())
 }
 
 #[test]
@@ -465,11 +462,14 @@ fn market_lifecycle() -> Result<()> {
     assert_eq!(app.sync(&data, &choices, false, true)?.len(), 1);
     let jar = app.game.join("mods/m.jar");
     fs::write(&jar, b"tamper")?;
-    fs::write(app.game.join("mods/M.jar.extra"), b"extra")?;
+    let extra = app.game.join("mods/custom.jar");
+    fs::write(&extra, b"extra")?;
+    fs::write(&optional, b"o")?;
     data["files"].as_array_mut().unwrap().remove(1);
     app.sync(&data, &choices, false, true)?;
-    assert!(!pack.exists());
+    assert!(pack.exists());
     assert_eq!(fs::read(jar)?, b"m");
-    assert_eq!(fs::read_dir(app.game.join("mods"))?.count(), 1);
+    assert_eq!(fs::read(extra)?, b"extra");
+    assert_eq!(fs::read(optional)?, b"o");
     Ok(())
 }

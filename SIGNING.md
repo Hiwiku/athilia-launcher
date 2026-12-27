@@ -1,6 +1,6 @@
 # Code signing policy
 
-Athilia Launcher 0.1.0-beta is currently distributed without Windows Authenticode signatures. No certificate provider has approved this project yet.
+Athilia Launcher 0.1.1-beta is currently distributed without Windows Authenticode signatures. No certificate provider has approved this project yet.
 
 [Hiwiku](https://github.com/Hiwiku) maintains the repository, reviews changes and approves releases. The [release workflow](.github/workflows/release.yml) builds the Windows executable and NSIS installer from the tagged source and publishes SHA-256 checksums alongside the installers.
 

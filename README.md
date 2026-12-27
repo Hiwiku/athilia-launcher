@@ -1,4 +1,4 @@
-# Athilia Launcher 0.1.0-beta
+# Athilia Launcher 0.1.1-beta
 
 Лаунчер для сервера **play.athilia.fun**. Он устанавливает Minecraft 1.21.11, Java и Fabric, а перед запуском проверяет файлы сборки. В «Библиотеке» можно менять набор модов, шейдеров и ресурспаков.
 
@@ -8,15 +8,15 @@
 
 | Система | Скачать | Как установить |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Установщик EXE](../../releases/download/v0.1.0-beta/Athilia-Launcher-Setup-0.1.0-beta.exe) | Закройте лаунчер и запустите установщик. Нужен WebView2 Runtime. |
-| Debian 12 / Ubuntu 24.04 x64 | [Пакет DEB](../../releases/download/v0.1.0-beta/Athilia-Launcher-0.1.0-beta-Debian-amd64.deb) | `sudo apt install ./Athilia-Launcher-0.1.0-beta-Debian-amd64.deb` |
-| Arch Linux x86_64 | [Пакет для pacman](../../releases/download/v0.1.0-beta/Athilia-Launcher-0.1.0-beta-Arch-x86_64.pkg.tar.zst) | `sudo pacman -U ./Athilia-Launcher-0.1.0-beta-Arch-x86_64.pkg.tar.zst` |
+| Windows 10/11 x64 | [Установщик EXE](../../releases/download/v0.1.1-beta/Athilia-Launcher-Setup-0.1.1-beta.exe) | Закройте лаунчер и запустите установщик. Нужен WebView2 Runtime. |
+| Debian 12 / Ubuntu 24.04 x64 | [Пакет DEB](../../releases/download/v0.1.1-beta/Athilia-Launcher-0.1.1-beta-Debian-amd64.deb) | `sudo apt install ./Athilia-Launcher-0.1.1-beta-Debian-amd64.deb` |
+| Arch Linux x86_64 | [Пакет для pacman](../../releases/download/v0.1.1-beta/Athilia-Launcher-0.1.1-beta-Arch-x86_64.pkg.tar.zst) | `sudo pacman -U ./Athilia-Launcher-0.1.1-beta-Arch-x86_64.pkg.tar.zst` |
 
-В Linux выполняйте команду из папки загрузок. Сверить файлы можно по [SHA256SUMS](../../releases/download/v0.1.0-beta/SHA256SUMS): в Linux используйте `sha256sum имя_файла`, в PowerShell — `Get-FileHash имя_файла`.
+В Linux выполняйте команду из папки загрузок. Сверить файлы можно по [SHA256SUMS](../../releases/download/v0.1.1-beta/SHA256SUMS): в Linux используйте `sha256sum имя_файла`, в PowerShell — `Get-FileHash имя_файла`.
 
 Для [первого входа](#первый-вход) понадобятся интернет, аккаунт Athilia и доступ к Telegram. Интерфейс встроен в лаунчер. Для самостоятельной сборки не нужны Python, npm, аккаунт Athilia или ключи разработчиков.
-+
-+Автообновление включено по умолчанию. Лаунчер проверяет обновления `service.athilia.fun` при запуске и во время работы, обновляя и сам лаунчер, и файлы игры. Отключить его можно в «Настройках → Запуск». Автозапуска при входе в систему нет.
+
+Автообновление включено по умолчанию. Отключить его можно в «Настройках → Запуск». Свои моды можно добавить в `mods` любой сборки. Выбирайте уникальные имена файлов: лаунчер обновляет файлы с именами из каталога Athilia.
 
 ## Собрать и запустить
 
@@ -58,7 +58,7 @@ cargo build --release --locked
 
 ```sh
 sh packaging/build-arch.sh
-sudo pacman -U ./dist/Athilia-Launcher-0.1.0-beta-Arch-x86_64.pkg.tar.zst
+sudo pacman -U ./dist/Athilia-Launcher-0.1.1-beta-Arch-x86_64.pkg.tar.zst
 ```
 
 Для сборки `.deb` в контейнере Debian 12 установите Podman и выполните `sh packaging/build-linux.sh`. Пакет появится в `.build/installers/`.

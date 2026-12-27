@@ -228,7 +228,6 @@ impl App {
         result.context("Проверьте подключение и повторите установку Minecraft")?;
         let data = self.remote.manifest()?;
         self.sync(&data, &content::read(&self.choices_path()), true, true)?;
-        self.clear_staged(&data);
         if self.remote.persistent() {
             let jar = conf(&self.game, &Value::Null).get_version_jar_path();
             cache::seal_game(&jar, &self.remote.cache_secret())?;
@@ -354,7 +353,6 @@ impl App {
             let _ = helper.wait();
             drop(shared);
             server.unblock();
-            app.clear_staged(&data);
             if sealed.is_file() {
                 let _ = fs::remove_file(&jar);
             }

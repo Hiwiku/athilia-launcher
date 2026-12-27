@@ -12,6 +12,8 @@ use wry::{WebView, WebViewBuilder};
 static FRONTEND: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/src/launcher/frontend");
 
 pub enum Ui {
+    #[cfg(target_os = "linux")]
+    Restart,
     #[cfg(windows)]
     Quit,
     Minimize,

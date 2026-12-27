@@ -1,6 +1,6 @@
 [package]
 name = "athilia-launcher"
-version = "0.1.0-beta"
+version = "0.1.1-beta"
 license = "GPL-3.0-only"
 edition = "2024"
 

@@ -121,6 +121,13 @@ pub fn run(root: PathBuf, testing: bool) -> Result<()> {
             _ => continue,
         };
         match ui {
+            Ui::Restart => {
+                use std::os::unix::process::CommandExt;
+                stop(&mut child);
+                return Err(Command::new("/opt/athilia-launcher/athilia-launcher")
+                    .exec()
+                    .into());
+            }
             Ui::Ready if testing => {
                 if generation == 2 {
                     break;

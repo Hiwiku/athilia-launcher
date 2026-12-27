@@ -1,9 +1,9 @@
 Package: athilia-launcher
-Version: 0.1.0~beta
+Version: 0.1.1~beta-2
 Section: utils
 Priority: optional
 Architecture: amd64
-Depends: libc6 (>= 2.36), libgcc-s1, libbz2-1.0, liblzma5, libgtk-3-0, libwebkit2gtk-4.1-0, libdbus-1-3, xdg-utils
+Depends: libc6 (>= 2.36), libgcc-s1, libbz2-1.0, liblzma5, libgtk-3-0, libwebkit2gtk-4.1-0, libdbus-1-3, xdg-utils, pkexec, apt
 Recommends: gnome-keyring
 Maintainer: Athilia <admin@service.athilia.fun>
 Homepage: https://service.athilia.fun
