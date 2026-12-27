@@ -1,0 +1,24 @@
+.TH ATHILIA-LAUNCHER 1 "December 2026" "Athilia Launcher 0.1.0-beta" "User Commands"
+.SH NAME
+athilia-launcher \- лаунчер северного Minecraft-сервера Athilia
+.SH SYNOPSIS
+.B athilia-launcher
+.RI [ --version | --smoke-test ]
+.SH DESCRIPTION
+Запускает графический лаунчер Athilia. Приложение загружает официальные
+файлы клиента Minecraft, проверяет их подпись и целостность и поддерживает
+вход в аккаунт Athilia с подтверждением через Telegram.
+.SH OPTIONS
+.TP
+.B --version
+Показать версию и выйти.
+.TP
+.B --smoke-test
+Проверить импорт модулей и выйти без открытия окна.
+.SH FILES
+.TP
+.I ~/.athilia
+Настройки, сессия, клиент Minecraft, защищённое хранилище и кэш.
+Пользовательские данные сохраняются при обновлении и удалении пакета.
+.SH SEE ALSO
+.BR xdg-open (1)

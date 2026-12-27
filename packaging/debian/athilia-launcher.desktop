@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Athilia Launcher
+Comment=Лаунчер северного сервера Athilia
+GenericName=Minecraft Launcher
+Exec=/opt/athilia-launcher/athilia-launcher
+Icon=athilia-launcher
+Terminal=false
+Categories=Game;Java;
+Keywords=minecraft;athilia;launcher;
+StartupNotify=true
+StartupWMClass=athilia-launcher

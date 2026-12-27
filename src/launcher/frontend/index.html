@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Athilia</title>
+  <link rel="preload" href="/frontend/assets/img/grove.webp" as="image">
+  <link rel="stylesheet" href="/frontend/assets/fonts.css">
+  <link rel="stylesheet" href="/frontend/assets/liquid-glass.css">
+  <link rel="stylesheet" href="/frontend/style.css">
+  <script src="/frontend/assets/lucide.min.js" defer></script>
+  <script type="module" src="/frontend/script.js"></script>
+</head>
+<body data-glass-stage data-backdrop="image">
+  <div class="landscape" aria-hidden="true">
+    <img class="active" src="/frontend/assets/img/grove.webp" alt="">
+    <img src="/frontend/assets/img/spring.webp" alt="">
+    <img src="/frontend/assets/img/winter.png" alt="">
+  </div>
+  <header class="titlebar">
+    <div class="brand" id="brand"><img src="/frontend/assets/img/athilia.png" alt="">ATHILIA</div>
+    <button id="accountChip" data-glass="panel" data-refract="14" data-bezel="10" hidden aria-haspopup="dialog" aria-controls="profileModal" title="Профиль">
+      <img class="avatar" id="accountAvatar" alt="">
+      <strong id="accountNick"></strong>
+      <i data-lucide="chevron-down"></i>
+    </button>
+    <span id="updateBanner" role="status" hidden><span class="spinner"></span>Автообновление</span>
+    <div class="titlebar-drag" aria-hidden="true"></div>
+    <div class="titlebar-actions" data-glass="panel" data-refract="12" data-bezel="9">
+      <div class="server-pill" id="serverPill" title="Проверяем сервер…">
+        <span class="server-pill-text" id="serverText">проверяем сервер…</span>
+      </div>
+      <button class="icon-btn" id="marketBtn" hidden type="button" aria-label="Библиотека" title="Библиотека" aria-controls="marketPanel" aria-expanded="false"><i data-lucide="library"></i></button>
+      <button class="icon-btn" id="newsBtn" type="button" aria-label="Новости" title="Новости" aria-controls="newsPanel" aria-expanded="false"><i data-lucide="newspaper"></i></button>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Настройки" title="Настройки">
+        <i data-lucide="settings-2"></i>
+      </button>
+      <button class="icon-btn" id="minBtn" type="button" aria-label="Свернуть окно" title="Свернуть">
+        <i data-lucide="minus"></i>
+      </button>
+      <button class="icon-btn danger" id="closeBtn" type="button" aria-label="Закрыть окно" title="Закрыть">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="auth-view" id="authView" hidden>
+      <div class="auth-card">
+
+        <div id="authHead">
+          <h1>Вход в игру</h1>
+          <p>Введите никнейм и пароль от сервера.</p>
+        </div>
+        <div id="savedLogins" class="saved-list"></div>
+        <form id="loginForm" class="auth-form" novalidate>
+          <label class="field" for="loginNick">
+            <span class="field-label">Никнейм</span>
+            <span class="input-wrap" data-glass="panel" data-refract="14" data-bezel="10" data-frost="2">
+              <i data-lucide="at-sign" aria-hidden="true"></i>
+              <input id="loginNick" name="nickname" autocomplete="username" spellcheck="false" maxlength="16" placeholder="Steve_1998" required>
+            </span>
+          </label>
+          <label class="field" for="loginPass">
+            <span class="field-label">Пароль</span>
+            <span class="input-wrap" data-glass="panel" data-refract="14" data-bezel="10" data-frost="2">
+              <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+              <input id="loginPass" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Пароль" required>
+              <button type="button" class="eye-btn" id="togglePass" aria-label="Показать пароль" title="Показать пароль">
+                <i data-lucide="eye" aria-hidden="true"></i>
+              </button>
+            </span>
+          </label>
+          <p class="form-error" id="loginError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-wide" id="loginSubmit" data-glass="panel" data-refract="18" data-bezel="14" type="submit">
+            <span class="btn-label" id="loginSubmitText">Войти</span>
+            <span class="spinner" id="loginSpinner" hidden></span>
+          </button>
+          <p class="auth-hint">Подтвердите вход в Telegram.</p>
+        </form>
+
+        <div class="twofa" id="twofaPanel" hidden>
+          <div class="twofa-icon"><i data-lucide="smartphone" aria-hidden="true"></i></div>
+          <h2>Подтвердите вход</h2>
+          <p>Сверьте код с сообщением в Telegram и подтвердите вход.</p>
+          <div class="code-chip" id="twofaCode" aria-label="Код подтверждения">••••••</div>
+          <p class="twofa-status"><span class="spinner"></span><span id="twofaStatus">Ждём подтверждения…</span></p>
+          <button class="btn btn-ghost" id="twofaCancel" type="button">Отменить</button>
+        </div>
+      </div>
+
+    </section>
+    <section id="mainView" hidden>
+      <div class="eyebrow"><img src="/frontend/assets/img/athilia.png" alt=""> Северный сервер</div>
+      <h1>Athilia</h1>
+      <div class="edition">Куда сегодня — домой или за горизонт?</div>
+      <button class="btn btn-primary" id="playBtn" data-glass="panel" data-refract="22" data-bezel="17" disabled>
+        <span id="playIcon"></span><span id="playLabel">Подготовка…</span>
+      </button>
+      <p id="playSub" role="status"></p>
+
+
+    </section>
+    <div class="boot" id="bootOverlay" aria-live="polite">
+      <span class="boot-mark"><i data-lucide="snowflake" aria-hidden="true"></i></span>
+      <span class="boot-text">Загружаем Athilia…</span>
+      <span class="spinner"></span>
+    </div>
+
+  </main>
+  <footer>
+    <span id="version"></span>
+    <div class="gallery">
+      <span id="sceneName" aria-live="polite">Вишнёвая роща</span>
+      <button class="icon-btn" data-glass="panel" data-bezel="14" id="prev" aria-label="Предыдущий фон"><i data-lucide="arrow-left"></i></button>
+      <button class="icon-btn" data-glass="panel" data-bezel="14" id="next" aria-label="Следующий фон"><i data-lucide="arrow-right"></i></button>
+    </div>
+  </footer>
+
+  <aside id="marketPanel" data-glass="panel" data-refract="24" data-bezel="18" data-frost="2.5" hidden aria-labelledby="marketTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="marketTitle">Библиотека</h2>
+        <button class="icon-btn small" id="marketRefresh" type="button" aria-label="Обновить список" title="Обновить список"><i data-lucide="refresh-cw"></i></button>
+      </div>
+      <div class="preset-note"><strong>Активная сборка</strong><span id="presetInfo"></span></div>
+      <div class="preset-tools">
+        <button id="presetChoice" aria-expanded="false" aria-controls="presetOptions"><span></span><i data-lucide="chevron-down"></i></button>
+        <button id="presetNew"><i data-lucide="plus"></i>Создать</button>
+      </div>
+      <div id="presetOptions" role="group" aria-label="Выберите сборку" hidden></div>
+      <div class="preset-actions">
+        <button id="presetFolder"><i data-lucide="folder-open"></i>Папка сборки</button>
+        <button id="presetEdit" hidden>Переименовать</button>
+        <button id="presetDelete" class="btn-danger-ghost" hidden>Удалить</button>
+      </div>
+      <form id="presetForm" hidden>
+        <h3 id="presetTitle"></h3>
+        <p id="presetWarning" hidden>Лаунчер переключится на Athilia. Миры и файлы останутся в папке сборки.</p>
+        <label for="presetName">Название сборки</label>
+        <input id="presetName" maxlength="30" required autocomplete="off">
+        <fieldset id="presetLoader">
+          <legend>Загрузчик для Minecraft 1.21.11</legend>
+          <label><input type="radio" name="loader" value="fabric" checked>Fabric</label>
+          <label><input type="radio" name="loader" value="quilt">Quilt</label>
+          <label><input type="radio" name="loader" value="forge">Forge</label>
+          <label><input type="radio" name="loader" value="neoforge">NeoForge</label>
+          <label><input type="radio" name="loader" value="vanilla">Без модов</label>
+        </fieldset>
+        <button type="button" id="presetCancel">Отмена</button><button id="presetSubmit" type="submit">Сохранить</button>
+      </form>
+      <div class="news-tabs" id="marketTabs" role="group" aria-label="Разделы библиотеки">
+        <button class="news-tab is-active" data-type="mod" aria-pressed="true">Моды</button>
+        <button class="news-tab" data-type="shader" aria-pressed="false">Шейдеры</button>
+        <button class="news-tab" data-type="resourcepack" aria-pressed="false">Ресурспаки</button>
+      </div>
+      <div class="news-list" id="marketList" aria-live="polite"></div>
+    </div>
+  </aside>
+
+  <aside id="newsPanel" data-glass="panel" data-refract="24" data-bezel="18" data-frost="2.5" hidden aria-labelledby="newsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="newsTitle">Новости Athilia</h2>
+        <button class="icon-btn small" id="newsRefresh" type="button" aria-label="Обновить новости" title="Обновить новости">
+          <i data-lucide="refresh-cw" aria-hidden="true"></i>
+        </button>
+
+      </div>
+      <div class="news-tabs" id="newsTabs" role="group" aria-label="Категории новостей">
+        <button class="news-tab is-active" type="button" data-tag="all" aria-pressed="true">Все</button>
+        <button class="news-tab" type="button" data-tag="update" aria-pressed="false">Обновления</button>
+        <button class="news-tab" type="button" data-tag="event" aria-pressed="false">События</button>
+        <button class="news-tab" type="button" data-tag="server" aria-pressed="false">Сервер</button>
+      </div>
+      <div class="news-list" id="newsList" aria-live="polite">
+        <div class="news-skeleton"></div>
+        <div class="news-skeleton"></div>
+        <div class="news-skeleton"></div>
+      </div>
+      <div class="news-foot">
+        <span class="news-offline" id="newsOffline" hidden><i data-lucide="wifi-off" aria-hidden="true"></i> показан сохранённый выпуск</span>
+
+      </div>
+    </div>
+  </aside>
+  <dialog id="profileModal" aria-labelledby="profileTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="profileTitle">Профиль</h2>
+        <button id="profileClose" class="icon-btn" aria-label="Закрыть профиль"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-account" id="settingsAccount">
+          <img class="avatar" id="settingsAvatar" alt="">
+          <div class="settings-account-copy"><strong id="settingsNick">—</strong><small>Текущий аккаунт</small></div>
+          <button id="logoutBtn" type="button"><i data-lucide="log-out"></i>Выйти</button>
+        </div>
+        <input type="file" id="skinFile" accept=".png,image/png" hidden>
+        <button id="installSkin" type="button"><i data-lucide="shirt"></i>Сменить скин</button>
+        <form id="skinEditor" hidden>
+          <strong>Модель скина</strong>
+          <small id="skinName"></small>
+          <div class="radio-cards" role="group" aria-label="Модель скина">
+            <label class="radio-card"><input type="radio" name="model" value="classic" checked><span>Classic<small>Руки 4 пикселя</small></span></label>
+            <label class="radio-card"><input type="radio" name="model" value="slim"><span>Slim<small>Руки 3 пикселя</small></span></label>
+          </div>
+          <small id="skinHint"></small>
+          <div class="about-actions">
+            <button type="button" id="cancelSkin">Отмена</button>
+            <button type="submit" id="sendSkin">Установить</button>
+          </div>
+        </form>
+        <section class="accounts">
+          <h3>Другие аккаунты</h3>
+          <div class="saved-list" id="savedProfiles"></div>
+          <button id="addProfile" type="button"><i data-lucide="plus"></i>Добавить аккаунт</button>
+          <small>Сохранённые аккаунты доступны всем, кто пользуется этим профилем системы.</small>
+        </section>
+        <button id="profileSettings"><i data-lucide="settings-2"></i>Настройки лаунчера<i data-lucide="chevron-right"></i></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="modal" id="settingsModal" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="settingsTitle">Настройки</h2>
+        </div>
+        <button class="icon-btn small" id="settingsClose" type="button" aria-label="Закрыть настройки" title="Закрыть">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="news-tabs" id="settingsTabs" role="group" aria-label="Разделы настроек">
+        <button class="news-tab is-active" aria-pressed="true" aria-controls="appearance">Вид</button>
+        <button class="news-tab" aria-pressed="false" aria-controls="startup">Запуск</button>
+        <button class="news-tab" aria-pressed="false" aria-controls="about">О лаунчере</button>
+      </div>
+      <div class="modal-body">
+        <section id="appearance">
+          <label class="switch-row">
+            <span class="switch-copy"><strong>Liquid Glass</strong><span>Преломление фона в панелях и кнопках</span></span>
+            <span class="switch"><input type="checkbox" id="setGlass"></span>
+          </label>
+          <h3>Тема</h3>
+          <div class="radio-cards" role="group" aria-label="Тема">
+            <label class="radio-card"><input type="radio" name="theme" value="dark"><i data-lucide="moon"></i>Тёмная</label>
+            <label class="radio-card"><input type="radio" name="theme" value="light"><i data-lucide="sun"></i>Светлая</label>
+          </div>
+        </section>
+        <section id="startup" hidden>
+          <label class="switch-row"><span class="switch-copy"><strong>Автообновление</strong><span>Обновлять лаунчер и файлы игры</span></span><span class="switch"><input type="checkbox" id="setAutoUpdate"></span></label>
+          <h3>После запуска игры</h3>
+          <div class="radio-cards">
+            <label class="radio-card"><input type="radio" name="after_launch" value="hide">Скрыть через 3 с</label>
+            <label class="radio-card"><input type="radio" name="after_launch" value="keep">Оставить открытым</label>
+          </div>
+          <section>
+            <h3>При закрытии окна</h3>
+            <div class="radio-cards">
+              <label class="radio-card"><input type="radio" name="closeBehavior" value="minimize">Свернуть в трей</label>
+              <label class="radio-card"><input type="radio" name="closeBehavior" value="quit">Закрыть и игру</label>
+            </div>
+          </section>
+        </section>
+        <section id="about" hidden>
+          <div class="about-grid">
+            <div><span>Версия</span><strong id="appVersion">—</strong></div>
+            <div><span>Платформа</span><strong id="appPlatform">—</strong></div>
+            <div><span>Сервер</span><strong id="appServer">—</strong></div>
+            <div><span>Обновления</span><strong id="updateStatus">—</strong></div>
+          </div>
+          <button class="btn btn-primary" id="updateBtn" hidden>Установить обновление</button>
+          <div class="about-actions">
+            <button class="btn btn-ghost btn-sm" id="updateCheckBtn" type="button">
+              <i data-lucide="refresh-cw" aria-hidden="true"></i><span>Проверить</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" id="openFolderBtn" type="button">
+              <i data-lucide="folder-open" aria-hidden="true"></i><span>Папка игры</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" id="githubBtn" type="button">
+              <i data-lucide="code-xml" aria-hidden="true"></i><span>Исходный код на GitHub</span>
+              <i data-lucide="external-link" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" popover="manual" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

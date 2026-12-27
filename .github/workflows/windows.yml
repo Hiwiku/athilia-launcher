@@ -1,0 +1,32 @@
+name: Windows installer
+on: [workflow_dispatch, workflow_call]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        run: rustup update stable
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build and verify launcher
+        run: ./packaging/build-windows.ps1
+      - name: Verify installed application
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem .build/installers/*Setup*.exe -File | Select-Object -First 1).FullName
+          $install = Start-Process $setup -ArgumentList '/S' -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw 'Installation failed' }
+          $app = Join-Path $env:ProgramFiles 'AthiliaLauncher/AthiliaLauncher.exe'
+          $expected = Get-FileHash .build/dist-win/AthiliaLauncher/AthiliaLauncher.exe
+          if ((Get-FileHash $app).Hash -ne $expected.Hash) { throw 'Installed binary differs from build' }
+          $test = Start-Process $app -ArgumentList '--ui-test' -PassThru
+          if (!$test.WaitForExit(100000) -or $test.ExitCode -ne 0) { throw 'Login view did not open' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Athilia-Windows-x64
+          path: .build/installers/*Setup*.exe
+          if-no-files-found: error

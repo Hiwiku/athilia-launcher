@@ -1,0 +1,13 @@
+Package: athilia-launcher
+Version: 0.1.0~beta
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libc6 (>= 2.36), libgcc-s1, libbz2-1.0, liblzma5, libgtk-3-0, libwebkit2gtk-4.1-0, libdbus-1-3, xdg-utils
+Recommends: gnome-keyring
+Maintainer: Athilia <admin@service.athilia.fun>
+Homepage: https://service.athilia.fun
+Description: Лаунчер северного Minecraft-сервера Athilia
+ Athilia Launcher загружает официальные файлы клиента, проверяет их
+ подпись и целостность, запускает Minecraft с Fabric и поддерживает
+ вход в аккаунт с подтверждением через Telegram.

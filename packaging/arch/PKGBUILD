@@ -1,0 +1,29 @@
+# Maintainer: Athilia <admin@service.athilia.fun>
+pkgname=athilia-launcher
+pkgver=0.1.0beta
+epoch=1
+pkgrel=1
+pkgdesc="Лаунчер северного Minecraft-сервера Athilia"
+arch=('x86_64')
+url="https://service.athilia.fun"
+license=('GPL-3.0-only')
+depends=('gtk3' 'webkit2gtk-4.1' 'libsecret' 'hicolor-icon-theme' 'desktop-file-utils' 'xdg-utils' 'libarchive' 'util-linux')
+options=('!strip')
+source=()
+sha256sums=()
+
+package() {
+  local appdir="$startdir/../../target/release"
+  local rootdir="$startdir/../.."
+  install -d "$pkgdir/opt/athilia-launcher" \
+    "$pkgdir/usr/bin" \
+    "$pkgdir/usr/share/applications" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps" \
+    "$pkgdir/usr/share/licenses/$pkgname"
+  install -m755 "$appdir/athilia-launcher" "$pkgdir/opt/athilia-launcher/athilia-launcher"
+  chmod 755 "$pkgdir/opt/athilia-launcher/athilia-launcher"
+  ln -s /opt/athilia-launcher/athilia-launcher "$pkgdir/usr/bin/athilia-launcher"
+  install -m644 "$startdir/athilia-launcher.desktop" "$pkgdir/usr/share/applications/athilia-launcher.desktop"
+  install -m644 "$rootdir/packaging/assets/icon-256.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/athilia-launcher.png"
+  install -m644 "$startdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

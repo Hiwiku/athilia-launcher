@@ -1,0 +1,24 @@
+athilia-launcher (0.1.0~beta) unstable; urgency=medium
+
+  * Единый интерфейс для Windows и Linux, управление сборками и модами.
+  * Исправлено удаление необязательных модов в сборке Athilia.
+
+ -- Athilia <admin@service.athilia.fun>  Sun, 27 Dec 2026 00:00:00 +0000
+
+athilia-launcher (0.0.8~beta) unstable; urgency=medium
+
+  * Библиотека модов, шейдеров и ресурспаков. Удалён сбор сведений об устройстве.
+
+ -- Athilia <admin@service.athilia.fun>  Thu, 24 Dec 2026 13:00:00 +0000
+
+athilia-launcher (0.0.5~beta) unstable; urgency=medium
+
+  * Исправлены панель новостей, профиль и прогресс установки.
+
+ -- Athilia <admin@service.athilia.fun>  Wed, 23 Dec 2026 00:00:00 +0000
+
+athilia-launcher (0.0.1~beta) unstable; urgency=medium
+
+  * Первый выпуск: вход в аккаунт с 2FA, AthiliaGuard и системный трей.
+
+ -- Athilia <admin@service.athilia.fun>  Mon, 22 Dec 2026 00:00:00 +0000

@@ -1,0 +1,13 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Athilia Launcher
+Upstream-Contact: Athilia <admin@service.athilia.fun>
+Source: https://service.athilia.fun
+
+Files: *
+Copyright: 2026 Athilia
+License: GPL-3
+ On Debian systems, see /usr/share/common-licenses/GPL-3.
+
+Files: vendor/lyceris/*
+License: MIT
+ See vendor/lyceris/LICENSE for the copyright notice and license terms.

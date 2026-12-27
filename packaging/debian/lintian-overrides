@@ -1,0 +1,6 @@
+# Портативный каталог приложения /opt разрешён Debian Policy для дополнительных пакетов.
+athilia-launcher: dir-or-file-in-opt
+# Библиотеки Python stdlib, которые не экспортируют сторонних символов.
+athilia-launcher: shared-library-lacks-prerequisites
+# PyInstaller поставляет отладочные символы для диагностики запуска на разных ОС.
+athilia-launcher: unstripped-binary-or-object
