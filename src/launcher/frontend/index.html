@@ -155,7 +155,19 @@
         <button class="news-tab" data-type="shader" aria-pressed="false">Шейдеры</button>
         <button class="news-tab" data-type="resourcepack" aria-pressed="false">Ресурспаки</button>
       </div>
+      <form id="marketSearch" role="search">
+        <input id="marketQuery" type="search" maxlength="128" aria-label="Поиск в библиотеке" placeholder="Поиск в библиотеке">
+        <button type="submit">Найти</button>
+      </form>
+      <div id="marketTools">
+        <button id="marketInstalled" aria-pressed="false">Установленные</button>
+        <span id="marketTransfer" role="status"></span>
+      </div>
+      <button id="marketSources" hidden>Источники отключены · Открыть настройки</button>
       <div class="news-list" id="marketList" aria-live="polite"></div>
+      <div id="marketPages" hidden>
+        <button id="marketPrev">Назад</button><span id="marketPage"></span><button id="marketNext">Далее</button>
+      </div>
     </div>
   </aside>
 
@@ -235,6 +247,7 @@
       <div class="news-tabs" id="settingsTabs" role="group" aria-label="Разделы настроек">
         <button class="news-tab is-active" aria-pressed="true" aria-controls="appearance">Вид</button>
         <button class="news-tab" aria-pressed="false" aria-controls="startup">Запуск</button>
+        <button class="news-tab" aria-pressed="false" aria-controls="sources">Источники</button>
         <button class="news-tab" aria-pressed="false" aria-controls="about">О лаунчере</button>
       </div>
       <div class="modal-body">
@@ -248,6 +261,11 @@
             <label class="radio-card"><input type="radio" name="theme" value="dark"><i data-lucide="moon"></i>Тёмная</label>
             <label class="radio-card"><input type="radio" name="theme" value="light"><i data-lucide="sun"></i>Светлая</label>
           </div>
+        </section>
+        <section id="sources" hidden>
+          <h3>Источники библиотеки</h3>
+          <label class="switch-row"><strong>Modrinth</strong><span class="switch"><input type="checkbox" id="modrinth" checked></span></label>
+          <label class="switch-row"><strong>CurseForge</strong><span class="switch"><input type="checkbox" id="curseforge"></span></label>
         </section>
         <section id="startup" hidden>
           <label class="switch-row"><span class="switch-copy"><strong>Автообновление</strong><span>Обновлять лаунчер и файлы игры</span></span><span class="switch"><input type="checkbox" id="setAutoUpdate"></span></label>

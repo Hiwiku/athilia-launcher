@@ -1,6 +1,6 @@
 [package]
 name = "athilia-launcher"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 license = "GPL-3.0-only"
 edition = "2024"
 
@@ -9,6 +9,8 @@ name = "athilia-launcher"
 path = "native/main.rs"
 
 [dependencies]
+fastnbt="2.6"
+sha1="0.10"
 anyhow="1"
 hex="0.4"
 semver="1"

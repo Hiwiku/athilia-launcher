@@ -7,7 +7,7 @@
 
 !define APP_NAME "Athilia Launcher"
 !define APP_ID "AthiliaLauncher"
-!define APP_VERSION "0.1.1-beta"
+!define APP_VERSION "0.1.2-beta"
 !define APP_PUBLISHER "Athilia"
 !define APP_URL "https://athilia.fun"
 !define APP_EXE "AthiliaLauncher.exe"
@@ -29,7 +29,7 @@ BrandingText "Athilia · северный сервер"
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
 
-VIProductVersion "0.1.1.0"
+VIProductVersion "0.1.2.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "FileDescription" "Athilia Launcher — установщик"

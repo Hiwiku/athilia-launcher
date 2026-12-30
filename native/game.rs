@@ -226,7 +226,7 @@ impl App {
             install(&config, Some(&emitter)).await
         });
         result.context("Проверьте подключение и повторите установку Minecraft")?;
-        let data = self.remote.manifest()?;
+        let data = self.profile_files()?;
         self.sync(&data, &content::read(&self.choices_path()), true, true)?;
         if self.remote.persistent() {
             let jar = conf(&self.game, &Value::Null).get_version_jar_path();
@@ -243,17 +243,16 @@ impl App {
             account["maintenance"]["enabled"] != true,
             "На сервере технические работы"
         );
-        let data = self.remote.manifest()?;
+        let data = self.profile_files()?;
         ensure!(
             content::update(&data)["required"] != true,
             "Обновите лаунчер в настройках"
         );
         let install = force || self.state.lock().unwrap()["settings"]["auto_update"] == true;
-        let mods = self.sync(&data, &content::read(&self.choices_path()), install, true)?;
-        ensure!(
-            self.loader() != "fabric" || !mods.is_empty(),
-            "Обязательные моды пока не опубликованы"
-        );
+        self.sync(&data, &content::read(&self.choices_path()), install, true)?;
+        if let Err(error) = crate::servers::add(&self.working_dir()?) {
+            eprintln!("Не удалось обновить servers.dat: {error}");
+        }
         let jar = conf(&self.game, &Value::Null).get_version_jar_path();
         let sealed = jar.with_extension("athcache");
         if !sealed.exists() && self.remote.persistent() {

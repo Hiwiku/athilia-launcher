@@ -214,14 +214,58 @@ impl Remote {
         Ok(json!({"image":format!("data:image/png;base64,{}",STANDARD.encode(bytes))}))
     }
     pub fn manifest(&self) -> Result<Value> {
+        self.manifest_for("fabric")
+    }
+    pub fn manifest_for(&self, loader: &str) -> Result<Value> {
         let data = checked(
             self.http
                 .get(format!("{BASE}/manifest"))
                 .bearer_auth(PUBLIC)
-                .query(&[("platform", platform()), ("minecraft_version", MC)]),
+                .query(&[
+                    ("platform", platform()),
+                    ("minecraft_version", MC),
+                    ("loader", loader),
+                ]),
         )?
         .json()?;
         verify(data, PIN)
+    }
+    pub fn catalog(&self, loader: &str, sources: &str, body: &Value) -> Result<Value> {
+        let offset = body["offset"].as_u64().unwrap_or(0);
+        let limit = body["limit"].as_u64().unwrap_or(20);
+        let q = body["q"].as_str().unwrap_or("").trim();
+        let category = body["category"].as_str().unwrap_or("mod");
+        ensure!(
+            offset <= 10000 && (1..=50).contains(&limit),
+            "Недоступная страница каталога"
+        );
+        ensure!(q.chars().count() <= 128, "Поиск ограничен 128 символами");
+        let page: Value = checked(
+            self.http
+                .get("https://web.athilia.fun/api/launcher/catalog")
+                .bearer_auth(PUBLIC)
+                .query(&[
+                    ("platform", platform()),
+                    ("minecraft_version", MC),
+                    ("loader", loader),
+                    ("category", category),
+                    ("sources", sources),
+                    ("q", q),
+                    ("offset", &offset.to_string()),
+                    ("limit", &limit.to_string()),
+                ]),
+        )?
+        .json()?;
+        check_page(&page, loader)?;
+        ensure!(
+            page["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|e| e["category"] == category && sources.split(',').any(|s| e["source"] == s)),
+            "Core вернул другой раздел библиотеки"
+        );
+        Ok(page)
     }
     pub fn file(&self, id: &str) -> Result<Response> {
         ensure!(
@@ -235,6 +279,26 @@ impl Remote {
                 .bearer_auth(PUBLIC),
         )
     }
+}
+
+pub fn check_page(page: &Value, loader: &str) -> Result<()> {
+    ensure!(
+        page["loader"] == loader && page["minecraft_version"] == MC,
+        "Версия каталога не соответствует сборке"
+    );
+    verify(page.clone(), PIN)?;
+    ensure!(
+        page["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|e| e["loader"] == loader
+                && e["minecraft_version"] == MC
+                && matches!(e["source"].as_str(), Some("modrinth" | "curseforge"))
+                && content::checksum(e).is_some()),
+        "В каталоге есть несовместимый файл"
+    );
+    Ok(())
 }
 
 fn verify(mut data: Value, pin: &str) -> Result<Value> {
@@ -270,6 +334,56 @@ fn signed_catalog() {
     assert!(verify(data.clone(), &pin).is_ok());
     data["news"][0] = json!("changed");
     assert!(verify(data, &pin).is_err());
+}
+
+#[test]
+#[ignore = "Checks signed production API and downloads one catalog file via Core"]
+fn live_library() -> Result<()> {
+    let remote = Remote::isolated()?;
+    for loader in ["fabric", "quilt", "forge", "neoforge", "vanilla"] {
+        let data = remote.manifest_for(loader)?;
+        ensure!(
+            data["loader"] == loader && data["minecraft_version"] == MC,
+            "Несовместимый манифест {loader}"
+        );
+        let logins = data["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| content::login(e))
+            .count();
+        ensure!(
+            logins == usize::from(loader != "vanilla"),
+            "Проверьте Login: {loader}"
+        );
+        let category = if loader == "vanilla" {
+            "resourcepack"
+        } else {
+            "mod"
+        };
+        let page = remote.catalog(loader, "modrinth", &json!({"category":category}))?;
+        let entries = page["files"].as_array().unwrap();
+        ensure!(
+            !entries.is_empty(),
+            "Пустой каталог {loader}: {}",
+            page["warnings"]
+        );
+        for entry in entries {
+            ensure!(
+                entry["category"] == category
+                    && entry["source"] == "modrinth"
+                    && content::checksum(entry).is_some(),
+                "Проверьте метаданные {loader}"
+            );
+        }
+        if loader == "fabric" {
+            let root = tempfile::tempdir()?;
+            let app = App::new(root.path().into(), Arc::new(|_| {}), true)?;
+            let item = entries.iter().min_by_key(|e| e["size"].as_u64()).unwrap();
+            app.fetch(item, true)?;
+        }
+    }
+    Ok(())
 }
 
 #[test]

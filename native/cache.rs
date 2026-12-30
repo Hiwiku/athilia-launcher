@@ -18,7 +18,10 @@ pub fn transform(
     } else {
         input.read_exact(&mut salt)?;
     }
-    let hash = entry["sha256"].as_str().context("Нет суммы")?.as_bytes();
+    let hash = content::checksum(entry)
+        .or_else(|| entry["sha256"].as_str().filter(|v| !v.is_empty()))
+        .context("Нет суммы")?
+        .as_bytes();
     let prk = hkdf::Salt::new(hkdf::HKDF_SHA256, &salt).extract(secret);
     let mut key = [0u8; 32];
     prk.expand(&[b"athilia-cache-v1", hash], hkdf::HKDF_SHA256)

@@ -342,6 +342,7 @@ dialog small, .switch-copy > span, .about-grid span { display: block; color: var
 .radio-card:has(:disabled) { opacity: .65; cursor: default }
 .about-grid { gap: 16px 8px; overflow-wrap: anywhere }
 #updateBtn { width: 100% }
+#openFolderBtn span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 #githubBtn { grid-column: 1 / -1; justify-content: flex-start }
 #githubBtn svg:last-child { margin-left: auto; width: 16px }
 .preset-tools, .preset-note { display: flex; align-items: center; gap: 8px }
@@ -362,7 +363,18 @@ dialog small, .switch-copy > span, .about-grid span { display: block; color: var
 #presetLoader label { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--hover); border-radius: 10px; height: 40px; cursor: pointer; font-size: 13px }
 #presetLoader input { margin: 0; accent-color: var(--accent) }
 #presetLoader label:has(:checked) { box-shadow: inset 0 0 0 1px currentColor }
-#marketPanel:has(:is(#presetForm,#presetOptions):not([hidden])) :is(#marketTabs,#marketList,.preset-actions,#marketRefresh) { display: none }
+#settingsTabs { grid-template-columns: repeat(4,minmax(0,1fr)) }
+#marketSearch, #marketPages { display: flex; flex: none; align-items: center; gap: 8px; justify-content: space-between; font-size: 13px }
+#marketQuery { flex: 1; min-width: 0; border: 1px solid var(--line); padding: 10px; border-radius: 12px; background: var(--hover) }
+#marketPanel #marketSources { white-space: normal; margin-top: 6px }
+#marketTools { display:flex; align-items:center; gap:10px; padding:8px 0; font-size:13px }
+#marketInstalled { flex:none; padding:6px 10px; border-radius:9px; background:var(--hover) }
+#marketInstalled[aria-pressed=true] { background:var(--action); color:var(--action-text) }
+#marketTransfer { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#marketPanel:has(:is(#presetForm,#presetOptions):not([hidden])) #marketTools { display:none }
+#marketSearch button, #marketPages button { padding: 0 16px; border-radius: 10px }
+#marketList p { color: var(--muted); overflow-wrap: anywhere }
+#marketPanel:has(:is(#presetForm,#presetOptions):not([hidden])) :is(#marketTabs,#marketList,.preset-actions,#marketRefresh,#marketSearch,#marketPages,#marketSources) { display: none }
 #marketPanel:has(#presetForm:not([hidden])) :is(.preset-tools,.preset-note) { display: none }
 .preset-actions { display: flex; gap: 8px; padding: 8px 0 14px; margin-bottom: 10px; border-bottom: 1px solid var(--line) }
 #marketPanel .preset-actions button { padding: 0 8px; font-size: 13px; flex: 1 }

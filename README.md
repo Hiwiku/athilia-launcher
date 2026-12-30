@@ -1,4 +1,4 @@
-# Athilia Launcher 0.1.1-beta
+# Athilia Launcher 0.1.2-beta
 
 Лаунчер для сервера **play.athilia.fun**. Он устанавливает Minecraft 1.21.11, Java и Fabric, а перед запуском проверяет файлы сборки. В «Библиотеке» можно менять набор модов, шейдеров и ресурспаков.
 
@@ -8,11 +8,11 @@
 
 | Система | Скачать | Как установить |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Установщик EXE](../../releases/download/v0.1.1-beta/Athilia-Launcher-Setup-0.1.1-beta.exe) | Закройте лаунчер и запустите установщик. Нужен WebView2 Runtime. |
-| Debian 12 / Ubuntu 24.04 x64 | [Пакет DEB](../../releases/download/v0.1.1-beta/Athilia-Launcher-0.1.1-beta-Debian-amd64.deb) | `sudo apt install ./Athilia-Launcher-0.1.1-beta-Debian-amd64.deb` |
-| Arch Linux x86_64 | [Пакет для pacman](../../releases/download/v0.1.1-beta/Athilia-Launcher-0.1.1-beta-Arch-x86_64.pkg.tar.zst) | `sudo pacman -U ./Athilia-Launcher-0.1.1-beta-Arch-x86_64.pkg.tar.zst` |
+| Windows 10/11 x64 | [Установщик EXE](../../releases/download/v0.1.2-beta/Athilia-Launcher-Setup-0.1.2-beta.exe) | Закройте лаунчер и запустите установщик. Нужен WebView2 Runtime. |
+| Debian 12 / Ubuntu 24.04 x64 | [Пакет DEB](../../releases/download/v0.1.2-beta/Athilia-Launcher-0.1.2-beta-Debian-amd64.deb) | `sudo apt install ./Athilia-Launcher-0.1.2-beta-Debian-amd64.deb` |
+| Arch Linux x86_64 | [Пакет для pacman](../../releases/download/v0.1.2-beta/Athilia-Launcher-0.1.2-beta-Arch-x86_64.pkg.tar.zst) | `sudo pacman -U ./Athilia-Launcher-0.1.2-beta-Arch-x86_64.pkg.tar.zst` |
 
-В Linux выполняйте команду из папки загрузок. Сверить файлы можно по [SHA256SUMS](../../releases/download/v0.1.1-beta/SHA256SUMS): в Linux используйте `sha256sum имя_файла`, в PowerShell — `Get-FileHash имя_файла`.
+В Linux выполняйте команду из папки загрузок. Сверить файлы можно по [SHA256SUMS](../../releases/download/v0.1.2-beta/SHA256SUMS): в Linux используйте `sha256sum имя_файла`, в PowerShell — `Get-FileHash имя_файла`.
 
 Для [первого входа](#первый-вход) понадобятся интернет, аккаунт Athilia и доступ к Telegram. Интерфейс встроен в лаунчер. Для самостоятельной сборки не нужны Python, npm, аккаунт Athilia или ключи разработчиков.
 
@@ -58,7 +58,7 @@ cargo build --release --locked
 
 ```sh
 sh packaging/build-arch.sh
-sudo pacman -U ./dist/Athilia-Launcher-0.1.1-beta-Arch-x86_64.pkg.tar.zst
+sudo pacman -U ./dist/Athilia-Launcher-0.1.2-beta-Arch-x86_64.pkg.tar.zst
 ```
 
 Для сборки `.deb` в контейнере Debian 12 установите Podman и выполните `sh packaging/build-linux.sh`. Пакет появится в `.build/installers/`.
@@ -82,7 +82,9 @@ cargo build --release --locked
 2. Оставьте активной сборку Athilia и нажмите «Установить игру». Дождитесь загрузки Java и файлов Minecraft.
 3. Нажмите «Запустить». Если игра запросит адрес сервера, укажите `play.athilia.fun`.
 
-Для экспериментов с модами откройте «Библиотеку» и нажмите «Создать». У каждой сборки своя папка. Java, библиотеки и основные файлы игры общие. Каталог модов и автоматический вход доступны с Fabric. Для Quilt, Forge и NeoForge добавляйте совместимые моды через «Папка сборки».
+Для экспериментов с модами откройте «Библиотеку» и нажмите «Создать». У каждой сборки своя папка. Java, библиотеки и основные файлы игры общие. Каталог модов и Athilia Login доступны для Fabric, Quilt, Forge и NeoForge. В пользовательских сборках автоматически устанавливается только Athilia Login. В Vanilla моды отключены.
+
+Поиск и загрузка дополнений идут через Athilia Core. В «Настройки → Источники» по умолчанию выбран Modrinth. Доступность CurseForge зависит от конфигурации Core. Во время игры можно менять шейдеры и ресурспаки. Перед изменением модов закройте Minecraft.
 
 Чтобы удалить свою сборку, выберите её в списке, закройте список и нажмите «Удалить». Лаунчер переключится на Athilia. Миры и файлы останутся на диске. Если хотите убрать их вручную, откройте папку сборки до удаления и сохраните нужные миры.
 

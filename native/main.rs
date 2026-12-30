@@ -5,6 +5,7 @@ mod content;
 mod game;
 mod presets;
 mod remote;
+mod servers;
 #[cfg(target_os = "linux")]
 mod shell;
 #[cfg(windows)]
@@ -46,12 +47,14 @@ struct App {
     events: UiSender,
     child: Mutex<Option<game::Game>>,
     commands: Mutex<()>,
+    catalog_pages: Mutex<std::collections::VecDeque<Value>>,
+    market_manifest: Mutex<Option<(std::time::Instant, Value)>>,
 }
 
 impl App {
     fn new(root: PathBuf, events: UiSender, testing: bool) -> Result<Arc<Self>> {
         let game = root.join("minecraft");
-        let mut settings = json!({"after_launch":"hide","auto_update":true,"theme":"dark","liquid_glass":true,"close_behavior":"minimize"});
+        let mut settings = json!({"after_launch":"hide","auto_update":true,"theme":"dark","liquid_glass":true,"close_behavior":"minimize","modrinth":true,"curseforge":false});
         if let Some(old) = content::read(&root.join("preferences.json")).as_object() {
             for (key, value) in old {
                 if settings.get(key).is_some() {
@@ -91,6 +94,8 @@ impl App {
             events,
             child: Mutex::new(None),
             commands: Mutex::new(()),
+            catalog_pages: Mutex::new(Default::default()),
+            market_manifest: Mutex::new(None),
         });
         if !testing && let Ok(profile) = app.remote.restore() {
             app.set_profile(&profile);
@@ -110,7 +115,7 @@ impl App {
                 "after_launch" if v == "hide" || v == "keep" => (),
                 "theme" if v == "dark" || v == "light" => (),
                 "close_behavior" if v == "quit" || v == "minimize" => (),
-                "auto_update" | "liquid_glass" if v.is_boolean() => (),
+                "auto_update" | "liquid_glass" | "modrinth" | "curseforge" if v.is_boolean() => (),
                 _ => bail!("Неизвестный параметр"),
             }
             next[k] = v.clone();
@@ -162,12 +167,11 @@ impl App {
                 return Ok(json!({}));
             }
             "/api/open-folder" => {
-                let dir = self.working_dir()?;
-                fs::create_dir_all(&dir)?;
-                open::that_detached(dir)?;
+                self.open_preset_folder(body)?;
                 return Ok(json!({}));
             }
             "/api/game/stop" => return self.stop_game(),
+            "/api/market" if body["id"].is_null() => return self.market(body),
             _ => (),
         }
         let _command = self
@@ -190,7 +194,6 @@ impl App {
                 self.state.lock().unwrap()["auth"]["user"]["skin_id"] = result["skin_id"].clone();
                 return Ok(result);
             }
-            "/api/market" if body["id"].is_null() => return self.market(body),
             _ if path.starts_with("/api/news/") && path.ends_with("/read") => {
                 let id = path[10..path.len() - 5].parse::<u64>()?;
                 let file = self.root.join("read.json");
@@ -204,7 +207,9 @@ impl App {
             _ => (),
         }
         ensure!(
-            self.child.lock().unwrap().is_none(),
+            self.child.lock().unwrap().is_none()
+                || (path == "/api/market"
+                    && matches!(body["category"].as_str(), Some("shader" | "resourcepack"))),
             "Сначала закройте игру"
         );
         match path {
@@ -255,6 +260,7 @@ impl App {
                 }
                 let result = self.market(body);
                 self.state.lock().unwrap()["downloading"] = Value::Null;
+                self.state.lock().unwrap()["transfer"] = Value::Null;
                 result
             }
             _ => bail!("Неизвестная команда"),

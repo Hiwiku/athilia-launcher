@@ -1,7 +1,7 @@
 import { renderHead } from './head.js';
 import { $, $$, api, toast, animatePanel, selectTab } from './ui.js';
 import { bindAuth } from './auth.js';
-import { bindMarket, marketState } from './market.js';
+import { bindMarket, marketState, marketSources, openPresetFolder } from './market.js';
 import { bindNews } from './news.js';
 import { bindGallery } from './gallery.js';
 import { launchAction } from './launch.js';
@@ -61,6 +61,9 @@ function renderSettingsFields() {
   const updateToggle = $('#setAutoUpdate');
   if (updateToggle && document.activeElement !== updateToggle) updateToggle.checked = state.settings.auto_update !== false;
   $('#setGlass').checked = state.settings.liquid_glass !== false;
+  $('#modrinth').checked = state.settings.modrinth !== false;
+  $('#curseforge').checked = Boolean(state.settings.curseforge);
+  marketSources(state.settings);
   document.documentElement.dataset.theme = $('#setGlass').checked ? 'dark' : state.settings.theme || 'dark';
   setGlass($('#setGlass').checked);
   for (const radio of $$('input[name="theme"], input[name="after_launch"]')) {
@@ -368,6 +371,10 @@ function bindEvents() {
     });
   }
   bindGallery(setBackdrop);
+  for (const id of ['modrinth', 'curseforge']) {
+    const input = $('#' + id);
+    input.onchange = () => saveSetting({ [id]: input.checked }, renderSettingsFields);
+  }
   $('#setGlass').onchange = e => saveSetting({ liquid_glass: e.target.checked });
   $('#setAutoUpdate').onchange = event => {
     const desired = event.target.checked;
@@ -497,13 +504,7 @@ function bindEvents() {
   }
   $('#logoutBtn')?.addEventListener('click', logout);
   $('#updateCheckBtn')?.addEventListener('click', checkUpdate);
-  $('#openFolderBtn')?.addEventListener('click', async () => {
-    try {
-      await api('/api/open-folder', { method: 'POST', body: {} });
-    } catch (error) {
-      toast('Не удалось открыть папку', error.message, 'error');
-    }
-  });
+  $('#openFolderBtn')?.addEventListener('click', openPresetFolder);
   $('#updateBtn')?.addEventListener('click', () => {
     if (state.update?.available && state.update?.installer) installUpdate();
     else checkUpdate();

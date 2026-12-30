@@ -34,9 +34,16 @@ impl App {
             .to_owned()
     }
     pub fn working_dir(&self) -> Result<PathBuf> {
-        let id = self.preset_id();
-        ensure!(valid(&id), "Неверный пресет");
+        self.preset_dir(&self.preset_id())
+    }
+
+    fn preset_dir(&self, id: &str) -> Result<PathBuf> {
+        ensure!(
+            valid(id) && self.state.lock().unwrap()["presets"]["items"][id].is_object(),
+            "Сборка не найдена. Выберите её заново"
+        );
         if id == "auto" {
+            ensure!(!self.game.is_symlink(), "Недопустимый каталог игры");
             return Ok(self.game.clone());
         }
         let parent = self.root.join("presets");
@@ -47,6 +54,22 @@ impl App {
         );
         fs::create_dir_all(&dir)?;
         Ok(dir)
+    }
+    fn folder_for(&self, _body: &Value) -> Result<PathBuf> {
+        let dir = self.working_dir()?;
+        fs::create_dir_all(&dir)?;
+        for folder in ["mods", "resourcepacks", "shaderpacks"] {
+            let path = dir.join(folder);
+            if !path.exists() && !path.is_symlink() {
+                fs::create_dir_all(path)?;
+            }
+        }
+        Ok(dir)
+    }
+
+    pub fn open_preset_folder(&self, body: &Value) -> Result<()> {
+        open::that_detached(self.folder_for(body)?)?;
+        Ok(())
     }
     pub fn choices_path(&self) -> PathBuf {
         let id = self.preset_id();
@@ -117,9 +140,7 @@ impl App {
             }
             "open" => {
                 drop(state);
-                let path = self.working_dir()?;
-                fs::create_dir_all(&path)?;
-                open::that_detached(path)?;
+                self.open_preset_folder(body)?;
                 return Ok(data);
             }
             _ => bail!("Недоступное действие"),
@@ -146,11 +167,18 @@ fn profile_paths() -> Result<()> {
     app.preset_action(&json!({"action":"rename","name":"Семья"}))?;
     assert_eq!(dir, app.working_dir()?);
     let id = app.preset_id();
+    assert_eq!(app.folder_for(&json!({"id":id}))?, dir);
+    assert!(dir.join("mods").is_dir());
+    assert_eq!(app.folder_for(&json!({"id":"auto"}))?, dir);
+    assert!(dir.join("resourcepacks").is_dir() && dir.join("shaderpacks").is_dir());
+    assert_eq!(app.folder_for(&json!({}))?, dir);
+    assert_eq!(app.folder_for(&json!({"id":"../minecraft"}))?, dir);
     assert!(
         app.preset_action(&json!({"action":"delete","id":"auto"}))
             .is_err()
     );
     app.preset_action(&json!({"action":"delete","id":id}))?;
+    assert_eq!(app.folder_for(&json!({"id":id}))?, app.game);
     assert!(dir.exists());
     assert!(load(root.path())["items"][&id].is_null());
     assert!(
